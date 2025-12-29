@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇨🇦 Canadian Economic Sentiment Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .metric-label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .headlines {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .headline-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+        
+        .headline-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .headline-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .headline-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .sentiment-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .sentiment-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .sentiment-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .sentiment-neutral {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🇨🇦 Canadian Economic Sentiment Tracker</h1>
+            <p>Real-time sentiment analysis of Canadian economic news</p>
+        </header>
+        
+        <div class="metrics" id="metrics">
+            <div class="metric-card">
+                <div class="metric-label">Average Sentiment</div>
+                <div class="metric-value" id="avg-sentiment">-</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Positive Articles</div>
+                <div class="metric-value" id="positive-count">-</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Negative Articles</div>
+                <div class="metric-value" id="negative-count">-</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Total Articles</div>
+                <div class="metric-value" id="total-count">-</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2>📰 Recent Headlines</h2>
+                <div id="headlines" class="headlines">
+                    <div class="loading">Loading sentiment data...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // API endpoint - you'll need to create a Lambda function for this
+        const API_URL = 'YOUR_API_GATEWAY_URL_HERE';
+        
+        // For now, we'll use mock data or you can set up the API
+        async function loadData() {
+            try {
+                // TODO: Replace with actual API call
+                // const response = await fetch(API_URL);
+                // const data = await response.json();
+                
+                // Mock data for demonstration
+                const mockData = {
+                    average_sentiment: 0.276,
+                    positive_count: 29,
+                    negative_count: 12,
+                    total_count: 50,
+                    headlines: [
+                        {
+                            headline: "Canada's economy shows strong growth in Q3",
+                            source: "Financial Post",
+                            date: "2025-11-12",
+                            sentiment: 0.65,
+                            sentiment_label: "Positive"
+                        },
+                        {
+                            headline: "Economic uncertainty affects markets",
+                            source: "Globe and Mail",
+                            date: "2025-11-12",
+                            sentiment: -0.32,
+                            sentiment_label: "Negative"
+                        }
+                    ]
+                };
+                
+                displayData(mockData);
+            } catch (error) {
+                document.getElementById('headlines').innerHTML = 
+                    `<div class="error">Error loading data: ${error.message}</div>`;
+            }
+        }
+        
+        function displayData(data) {
+            // Update metrics
+            document.getElementById('avg-sentiment').textContent = data.average_sentiment.toFixed(3);
+            document.getElementById('positive-count').textContent = data.positive_count;
+            document.getElementById('negative-count').textContent = data.negative_count;
+            document.getElementById('total-count').textContent = data.total_count;
+            
+            // Display headlines
+            const headlinesDiv = document.getElementById('headlines');
+            headlinesDiv.innerHTML = data.headlines.map(item => `
+                <div class="headline-card">
+                    <div class="headline-title">${item.headline}</div>
+                    <div class="headline-meta">
+                        <span><strong>Source:</strong> ${item.source}</span>
+                        <span><strong>Date:</strong> ${item.date}</span>
+                        <span class="sentiment-badge sentiment-${item.sentiment_label.toLowerCase()}">
+                            ${item.sentiment_label} (${item.sentiment.toFixed(3)})
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Load data on page load
+        loadData();
+        
+        // Refresh every 5 minutes
+        setInterval(loadData, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
+

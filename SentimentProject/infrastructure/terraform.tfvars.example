@@ -1,0 +1,24 @@
+# AWS Configuration
+aws_region = "us-east-1"
+environment = "dev"
+
+# S3 Configuration
+bucket_name_prefix = "canadian-sentiment-tracker-data"
+
+# Lambda Configuration
+lambda_function_name = "SentimentAnalyzerLambda"
+lambda_zip_path = "../lambda_function.zip"
+
+# News API Configuration
+news_api_key = "YOUR_NEWS_API_KEY_HERE"
+news_api_provider = "newsapi"  # Options: "newsapi" or "gnews"
+
+# Schedule Configuration
+# Daily at 12:00 PM UTC
+schedule_expression = "cron(0 12 * * ? *)"
+
+# Other schedule examples:
+# Daily at midnight UTC: "cron(0 0 * * ? *)"
+# Every 6 hours: "rate(6 hours)"
+# Every Monday at 9 AM UTC: "cron(0 9 ? * MON *)"
+

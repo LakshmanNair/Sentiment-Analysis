@@ -1,0 +1,9 @@
+# AWS SDK
+boto3>=1.28.0
+
+# HTTP requests
+requests>=2.31.0
+
+# Natural Language Processing - Pure Python VADER (no C extensions)
+vaderSentiment>=3.3.2
+
