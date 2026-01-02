@@ -2,6 +2,8 @@
 
 A serverless AWS-based data pipeline that automatically fetches Canadian economic news, analyzes sentiment using NLP, and stores results for analysis.
 
+**Deployed at: https://sentiment-analysis-lakshmannair.streamlit.app/**
+
 ## 🎯 Project Overview
 
 This project demonstrates:
